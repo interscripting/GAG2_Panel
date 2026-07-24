@@ -10,6 +10,8 @@ local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 local previous = playerGui:FindFirstChild("OverseerUI")
 if previous then previous:Destroy() end
 
+
+
 local theme = {
 	base = Color3.fromRGB(25, 28, 42),
 	surface = Color3.fromRGB(38, 43, 61),
@@ -840,7 +842,20 @@ local function promptBlockPlayer(player)
 		task.wait(.2)
 	end
 end
+local function teleportToPlayer(targetPlayer)
+	local localPlayer = Players.LocalPlayer
 
+	if not localPlayer.Character or not targetPlayer.Character then
+		return
+	end
+
+	local myRoot = localPlayer.Character:FindFirstChild("HumanoidRootPart")
+	local targetRoot = targetPlayer.Character:FindFirstChild("HumanoidRootPart")
+
+	if myRoot and targetRoot then
+		myRoot.CFrame = targetRoot.CFrame * CFrame.new(3,0,0)
+	end
+end
 local function showWarning(player, requiredAmount, petName, currentAmount)
 	local pluralPet = prettyPetName(petName) .. (requiredAmount == 1 and "" or "s")
 
@@ -876,17 +891,44 @@ local function showWarning(player, requiredAmount, petName, currentAmount)
 	accent.ZIndex = 52
 	accent.Parent = frame
 	round(accent, 4)
-	local alertTitle = text(frame, "PET ALERT  •  CLICK TO BLOCK", 9, theme.accent, Enum.Font.GothamBold)
-	alertTitle.Position = UDim2.fromOffset(16, 9)
+	local alertTitle = text(frame, "PET ALERT", 9, theme.accent, Enum.Font.GothamBold)	alertTitle.Position = UDim2.fromOffset(16, 9)
 	alertTitle.Size = UDim2.new(1, -28, 0, 15)
 	alertTitle.ZIndex = 52
-	local alertMessage = text(frame, message, 12, theme.text, Enum.Font.GothamMedium)
-	alertMessage.Position = UDim2.fromOffset(16, 27)
-	alertMessage.Size = UDim2.new(1, -28, 0, 26)
+	local alertMessage = text(frame, message .. "\nUse the buttons below.", 12, theme.text, Enum.Font.GothamMedium)	alertMessage.Position = UDim2.fromOffset(16, 27)
+	alertMessage.Size = UDim2.new(1, -180, 0, 26)
 	alertMessage.TextWrapped = true
 	alertMessage.TextYAlignment = Enum.TextYAlignment.Top
 	alertMessage.ZIndex = 52
+	local tpButton = Instance.new("TextButton")
+	local blockButton = Instance.new("TextButton")
+blockButton.Size = UDim2.fromOffset(74,22)
+blockButton.Position = UDim2.new(1,-164,1,-30)
+blockButton.BackgroundColor3 = Color3.fromRGB(190,70,70)
+blockButton.Text = "Block"
+blockButton.TextColor3 = theme.text
+blockButton.TextSize = 10
+blockButton.Font = Enum.Font.GothamMedium
+blockButton.ZIndex = 53
+blockButton.Parent = frame
+round(blockButton,6)
 
+blockButton.MouseButton1Click:Connect(function()
+	task.spawn(promptBlockPlayer, player)
+end)
+tpButton.Size = UDim2.fromOffset(74,22)
+tpButton.Position = UDim2.new(1,-84,1,-30)
+tpButton.BackgroundColor3 = theme.accentDark
+tpButton.Text = "Teleport"
+tpButton.TextColor3 = theme.text
+tpButton.TextSize = 10
+tpButton.Font = Enum.Font.GothamMedium
+tpButton.ZIndex = 53
+tpButton.Parent = frame
+round(tpButton,6)
+
+tpButton.MouseButton1Click:Connect(function()
+	teleportToPlayer(player)
+end)
 	local hover = Instance.new("UIStroke")
 	hover.Color = Color3.fromRGB(255, 255, 255)
 	hover.Thickness = 1
@@ -902,11 +944,6 @@ local function showWarning(player, requiredAmount, petName, currentAmount)
 	frame.MouseLeave:Connect(function()
 		tween(hover, {Transparency = 1}, .12)
 		tween(warningScale, {Scale = 1}, .12)
-	end)
-	frame.InputBegan:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-			task.spawn(promptBlockPlayer, player)
-		end
 	end)
 
 	warningCards[player] = {frame = frame, message = alertMessage}
@@ -1030,7 +1067,20 @@ local function addCard(player)
 	kickButton.Font = Enum.Font.GothamMedium
 	kickButton.Parent = card
 	round(kickButton, 8)
+	local tpButton = Instance.new("TextButton")
+tpButton.Position = UDim2.new(1, -306, 0, 12)
+tpButton.Size = UDim2.fromOffset(92,30)
+tpButton.BackgroundColor3 = theme.surface2
+tpButton.Text = "Teleport"
+tpButton.TextColor3 = theme.green
+tpButton.TextSize = 11
+tpButton.Font = Enum.Font.GothamMedium
+tpButton.Parent = card
+round(tpButton,8)
 
+tpButton.MouseButton1Click:Connect(function()
+	teleportToPlayer(player)
+end)
 	local petBox = Instance.new("Frame")
 	petBox.Position = UDim2.fromOffset(12, 60)
 	petBox.Size = UDim2.new(1, -24, 0, 0)
